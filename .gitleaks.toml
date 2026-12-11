@@ -1,0 +1,21 @@
+# Configuracao base do gitleaks (ShiftLabs). Usa as regras padrao e so libera:
+#  - lockfiles de dependencias (checksums parecem chaves);
+#  - valores que sao placeholder evidente (o teste e feito no VALOR, nao na chave).
+# Falso positivo pontual vai no .gitleaksignore (fingerprint commit:arquivo:regra:linha).
+# Segredo real NAO entra em allowlist: deve ser trocado (rotacionado) e removido do codigo.
+title = "gitleaks ShiftLabs"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Lockfiles de dependencias"
+paths = [
+  '''(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pubspec\.lock|composer\.lock|Podfile\.lock|Cargo\.lock|go\.sum|poetry\.lock)$''',
+]
+
+[[allowlists]]
+description = "Placeholders evidentes no valor"
+regexes = [
+  '''(?i)^(changeme|change_me|placeholder|dummy|example|exemplo|your[_-].*|seu[_-].*|<[^>]+>|\$\{[A-Z0-9_]+\}|x{6,}|\*{6,})$''',
+]
