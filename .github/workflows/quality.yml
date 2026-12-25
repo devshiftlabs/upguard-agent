@@ -17,7 +17,7 @@ jobs:
     name: Testes, cobertura e govulncheck
     # Runner hospedado pelo GitHub: o repo é público e os self-hosted da org
     # não pegam job de repo público (mesmo motivo do release.yml).
-    runs-on: ubuntu-latest
+    runs-on: nprd
     outputs:
       sonar: ${{ steps.sonar.outputs.enabled }}
     steps:
@@ -68,12 +68,13 @@ jobs:
     if: needs.test.outputs.sonar == 'true'
     # O SonarQube só é acessível pela rede interna. Para este job rodar, o
     # runner group dos self-hosted precisa aceitar repositórios públicos.
-    runs-on: [self-hosted, linux, docker]
+    # Não produtivo: runner build-nprd (VLAN 300); Sonar do NPRD, com token/URL/CA do próprio runner.
+    runs-on: nprd
     steps:
       - name: Reset ownership do workspace
         run: |
           docker run --rm -v "${{ github.workspace }}":/w alpine:3 \
-            chown -R "$(id -u):$(id -g)" /w || true
+            chown -R 0:0 /w || true
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -89,13 +90,10 @@ jobs:
       - name: SonarQube Scan
         # Mesmo esquema dos outros repos: a imagem oficial do scanner exige
         # x86-64-v2 (a CPU do runner não suporta); roda o binário num temurin.
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || vars.SONAR_HOST_URL }}
         run: |
           docker run --rm \
             --network host \
-            -e SONAR_HOST_URL -e SONAR_TOKEN \
+            -e SONAR_SCANNER_OPTS -v /usr/local/share/shiftlabs/nprd-ca.p12:/usr/local/share/shiftlabs/nprd-ca.p12:ro -e SONAR_HOST_URL -e SONAR_TOKEN \
             -v "$PWD":/src -w /src \
             eclipse-temurin:17-jdk-jammy bash -c '
               set -e
@@ -110,4 +108,4 @@ jobs:
         if: always()
         run: |
           docker run --rm -v "${{ github.workspace }}":/w alpine:3 \
-            chown -R "$(id -u):$(id -g)" /w || true
+            chown -R 0:0 /w || true
