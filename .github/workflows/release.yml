@@ -16,7 +16,7 @@ jobs:
     # Runner hospedado pelo GitHub: os self-hosted da org não pegam job de repo
     # público (allows_public_repositories=false no runner group), e este job
     # não precisa de docker/segredo nenhum — só toolchain Go pra cross-compile.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, docker]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

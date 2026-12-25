@@ -4,7 +4,9 @@
 name: gitleaks
 
 on:
+  # Só branches: tag é produção e os commits dela já foram varridos no push da branch.
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -19,7 +21,8 @@ jobs:
   gitleaks:
     # PR vindo do proprio repo ja e varrido pelo evento push; pull_request so roda para forks.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    # Runner próprio do NPRD (tudo que não é tag roda lá); nada em máquina hospedada do GitHub.
+    runs-on: nprd
     timeout-minutes: 10
     env:
       GITLEAKS_VERSION: "8.30.1"
