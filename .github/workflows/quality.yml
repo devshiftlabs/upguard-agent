@@ -17,7 +17,7 @@ jobs:
     name: Testes, cobertura e govulncheck
     # Runner hospedado pelo GitHub: o repo é público e os self-hosted da org
     # não pegam job de repo público (mesmo motivo do release.yml).
-    runs-on: ubuntu-latest
+    runs-on: nprd
     outputs:
       sonar: ${{ steps.sonar.outputs.enabled }}
     steps:
